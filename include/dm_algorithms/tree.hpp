@@ -10,6 +10,85 @@
 
 namespace dm_algorithms {
 
+template <typename NodeT, typename T, typename _VoidPtr> class _TreeNodeBase {
+private:
+  template <typename _T>
+  using _bind_ptr = std::pointer_traits<_VoidPtr>::template rebind<_T>;
+
+public:
+  using value_type = std::remove_cv<T>;
+  using pointer = _bind_ptr<value_type>;
+  using const_pointer = _bind_ptr<const value_type>;
+  using reference = value_type &;
+  using const_reference = const value_type &;
+  using node_type = std::remove_cv<NodeT>;
+  using node_pointer = _bind_ptr<node_type>;
+  using const_node_pointer = _bind_ptr<const node_type>;
+
+private:
+  node_pointer _parent = nullptr;
+
+  pointer _value = nullptr;
+
+protected:
+  constexpr _TreeNodeBase(const _TreeNodeBase &other) noexcept {}
+  constexpr _TreeNodeBase(_TreeNodeBase &&other) noexcept {}
+
+  _TreeNodeBase &operator=(const _TreeNodeBase &other) = delete;
+  _TreeNodeBase &operator=(_TreeNodeBase &&other) = delete;
+
+public:
+  constexpr _TreeNodeBase() noexcept {}
+
+  constexpr explicit _TreeNodeBase(pointer value) : _value(value) {
+    assert(value != nullptr);
+  }
+
+  node_pointer parent() { return _parent; }
+  const_node_pointer parent() const { return _parent; }
+  bool has_parent() const { return _parent != nullptr; }
+
+  reference operator*() { return *_value; }
+  const_reference operator*() const { return *_value; }
+  pointer operator->() { return _value; }
+  const_pointer operator->() const { return _value; }
+};
+
+template <typename T, typename _VoidPtr = void *>
+class BinaryTreeNode
+    : public _TreeNodeBase<BinaryTreeNode<T, _VoidPtr>, T, _VoidPtr> {
+private:
+  using Base = _TreeNodeBase<BinaryTreeNode<T, _VoidPtr>, T, _VoidPtr>;
+
+  Base::node_pointer _left = nullptr;
+  Base::node_pointer _right = nullptr;
+
+protected:
+  BinaryTreeNode(const BinaryTreeNode &other) {}
+  BinaryTreeNode(BinaryTreeNode &&other) {}
+
+  BinaryTreeNode &operator=(const BinaryTreeNode &other) {}
+  BinaryTreeNode &operator=(BinaryTreeNode &&other) {}
+
+public:
+  Base::node_pointer left() { return _left; }
+  Base::const_node_pointer left() const { return _left; }
+  bool has_left() const { return _left != nullptr; }
+
+  Base::node_pointer right() { return _right; }
+  Base::const_node_pointer right() const { return _right; }
+  bool has_right() const { return _right != nullptr; }
+
+  bool is_leaf() const { return !(has_left() || has_right()); }
+  bool is_full_node() const { return has_left() && has_right(); }
+  bool is_left() const {
+    return this->has_parent() && this == this->parent()->_left;
+  }
+  bool is_right() const {
+    return this->has_parent() && this == this->parent()->_right;
+  }
+};
+
 template <typename T, typename ParentT, typename Alloc> class _AnyTreeBase {
 protected:
   using _alloc_traits = std::allocator_traits<Alloc>;
