@@ -267,7 +267,7 @@ public:
         }
       } else {
         if (from_left && current->has_right()) {
-          current = _descend(current->right()); // identity for POST
+          current = _descend(current->right()); // identity for PRE
           return *this;
         }
 
